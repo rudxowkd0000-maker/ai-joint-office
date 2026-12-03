@@ -628,12 +628,17 @@ function initScene() {
   warmFill.position.set(14, 7, 16);
   scene.add(warmFill);
 
-  // 천장(보이지 않는) 조명 3개
-  [-4.6, 0.4, 5.4].forEach((z, i) => {
-    const l = new THREE.PointLight(0xffd9b0, 42, 20, 2);
-    l.position.set(0, 3.25, z);
-    scene.add(l);
+  // 천장 다운라이트 (스포트) — 바닥에 은은한 빛 웅덩이
+  [-5.4, -1.2, 3.0, 6.4].forEach((z) => {
+    const sp = new THREE.SpotLight(0xffd9b0, 78, 13, 0.62, 0.7, 2);
+    sp.position.set(0, 3.45, z);
+    sp.target.position.set(0, 0, z);
+    scene.add(sp); scene.add(sp.target);
   });
+  // 은은한 실내 채움광
+  const fill = new THREE.PointLight(0x9fc0ff, 9, 16, 2);
+  fill.position.set(0, 2.6, 0);
+  scene.add(fill);
   // 회의 테이블 펜던트
   const pend = new THREE.PointLight(0xffcf9a, 34, 12, 2);
   pend.position.set(0, 2.5, -4.3);
@@ -801,7 +806,7 @@ function initScene() {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD),
     new THREE.MeshStandardMaterial({
       color: 0x151d29, roughness: 0.56, metalness: 0.28, envMapIntensity: 0.26,
-      map: floorTex, emissiveMap: floorTex, emissive: 0x3d6091, emissiveIntensity: 0.5,
+      map: floorTex, emissiveMap: floorTex, emissive: 0x3d6091, emissiveIntensity: 0.3,
     }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0.004, 0);
