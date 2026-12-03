@@ -214,7 +214,7 @@ a{color:var(--sky)}
 
 /* agent card */
 .agent-card{
-  position:absolute;right:18px;bottom:96px;width:270px;
+  position:absolute;right:372px;bottom:96px;width:278px;
   background:var(--glass-strong);backdrop-filter:blur(22px) saturate(150%);
   border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow);
   animation:slideIn .3s ease;
@@ -364,7 +364,7 @@ code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;font-siz
   }
   .m-tab.is-active{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.4);color:#bae6fd}
   .cam-bar{bottom:76px}
-  .agent-card{right:10px;left:10px;width:auto;bottom:130px}
+  .agent-card{right:10px;left:10px;width:auto;bottom:132px}
   #hud.hidden .cam-bar,#hud.hidden .mobile-tabs{display:none}
   .toasts{bottom:150px}
   .panel-left,.panel-right{top:auto}
