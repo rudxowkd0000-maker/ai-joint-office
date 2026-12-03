@@ -1072,7 +1072,7 @@ function initScene() {
     const labelTex = new THREE.CanvasTexture(labelData.canvas);
     labelTex.colorSpace = THREE.SRGBColorSpace;
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthWrite: false, toneMapped: false }));
-    label.scale.set(2.0, 0.7, 1);
+    label.scale.set(1.8, 0.63, 1);
     label.position.set(0, 2.78, -0.06);
     g.add(label);
 
@@ -1107,8 +1107,8 @@ function initScene() {
   };
   AGENTS.forEach(a => {
     PRESETS[a.id] = {
-      p: [a.x * 0.86, 2.15, 4.9], t: [a.x, 1.35, 0.9],
-      m: { p: [a.x * 0.95, 2.5, 7.0], t: [a.x, 1.4, 0.9] },
+      p: [a.x - 1.75, 2.55, 5.7], t: [a.x, 1.5, 0.85],
+      m: { p: [a.x - 1.4, 2.7, 7.4], t: [a.x, 1.5, 0.85] },
     };
   });
 
@@ -1182,7 +1182,7 @@ function initScene() {
       s.ring3.rotation.z = -t * 0.6;
       s.label.position.y = 2.78 + Math.sin(t * 0.9 + s.seed) * 0.03;
       s.ring.material.opacity = 0.36 + 0.16 * Math.sin(t * 1.6 + s.seed);
-      s.beam.material.opacity = 0.042 + 0.018 * Math.sin(t * 1.2 + s.seed);
+      s.beam.material.opacity = 0.03 + 0.014 * Math.sin(t * 1.2 + s.seed);
 
       const sel = state.selectedAgent === s.agent.id;
       selScale.setScalar(sel ? 1.045 : 1);
@@ -1439,6 +1439,7 @@ function wireUI() {
       if (key === 'city' || key === 'overview') { hideAgentCard(); }
       if (sceneRef) sceneRef.setCam(key);
       setActiveCamBtn(key);
+      if (AGENT_BY_ID[key]) showAgentCard(key, { keepCam: true });
     };
   });
 
