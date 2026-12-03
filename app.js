@@ -630,7 +630,7 @@ function initScene() {
 
   // 천장(보이지 않는) 조명 3개
   [-4.6, 0.4, 5.4].forEach((z, i) => {
-    const l = new THREE.PointLight(0xffd9b0, 52, 20, 2);
+    const l = new THREE.PointLight(0xffd9b0, 42, 20, 2);
     l.position.set(0, 3.25, z);
     scene.add(l);
   });
@@ -672,7 +672,7 @@ function initScene() {
   // 달
   const moonPos = new THREE.Vector3(-560, 380, -1400);
   const moon = new THREE.Mesh(new THREE.SphereGeometry(24, 24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xe6eeff, toneMapped: false }));
+    new THREE.MeshBasicMaterial({ color: 0xe6eeff, toneMapped: false, fog: false }));
   moon.position.copy(moonPos);
   scene.add(moon);
   const moonGlow = makeGlowSprite('#9fc4ff', 380, 0.5);
@@ -800,7 +800,7 @@ function initScene() {
   floorTex.repeat.set(5.5, 3.8);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD),
     new THREE.MeshStandardMaterial({
-      color: 0x1a2331, roughness: 0.16, metalness: 0.78, envMapIntensity: 1.25,
+      color: 0x1a2331, roughness: 0.34, metalness: 0.55, envMapIntensity: 0.95,
       map: floorTex, emissiveMap: floorTex, emissive: 0x3d6091, emissiveIntensity: 0.5,
     }));
   floor.rotation.x = -Math.PI / 2;
@@ -959,6 +959,13 @@ function initScene() {
   cupGlow.position.set(0.9, 1.06, 0.16); bar.add(cupGlow);
   office.add(bar);
 
+  // 워크스테이션 러그
+  const deskRug = new THREE.Mesh(new THREE.PlaneGeometry(19.4, 4.2),
+    new THREE.MeshStandardMaterial({ color: 0x1c2736, roughness: 0.97, metalness: 0, envMapIntensity: 0.2 }));
+  deskRug.rotation.x = -Math.PI / 2;
+  deskRug.position.set(0, 0.014, 1.5);
+  office.add(deskRug);
+
   /* ---------- AI 워크스테이션 ---------- */
   const stations = [];
   const pickables = [];
@@ -1075,7 +1082,7 @@ function initScene() {
 
   /* ---------- 카메라 프리셋 ---------- */
   const PRESETS = {
-    overview: { p: [0, 3.42, 11.4], t: [0, 1.45, -1.8], m: { p: [6.6, 4.5, 11.9], t: [-0.5, 1.3, -1.5] } },
+    overview: { p: [0, 3.1, 11.9], t: [0, 1.66, -2.0], m: { p: [6.4, 4.2, 12.4], t: [-0.5, 1.5, -1.6] } },
     city: { p: [0, 1.98, 2.4], t: [0, 3.6, -70], m: { p: [2.4, 2.0, 3.2], t: [0.5, 4.2, -65] } },
   };
   AGENTS.forEach(a => {
