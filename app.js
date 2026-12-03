@@ -939,12 +939,7 @@ function initScene() {
   });
   const tLine = box(4.4, 0.008, 0.02, new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.7 }));
   tLine.position.set(0, 0.775, 0); conf.add(tLine);
-  // 펜던트 등
-  const pendShade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 16, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0x33404f, roughness: 0.4, metalness: 0.85, emissive: 0xffb066, emissiveIntensity: 0.35, side: THREE.DoubleSide }));
-  pendShade.position.set(0, 2.55, 0); conf.add(pendShade);
-  const pendWire = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.1, 6), M.darkMetal);
-  pendWire.position.set(0, 3.0, 0); conf.add(pendWire);
+  // (펜던트 조명은 광원만 사용)
   [[-1.5, -1.2, 0], [0, -1.2, 0], [1.5, -1.2, 0], [-1.5, 1.2, Math.PI], [0, 1.2, Math.PI], [1.5, 1.2, Math.PI]].forEach(([x, z, ry]) => {
     const c = chair(0x243044); c.position.set(x, 0, z); c.rotation.y = ry; conf.add(c);
   });
