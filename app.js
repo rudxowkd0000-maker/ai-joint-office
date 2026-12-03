@@ -642,7 +642,7 @@ function initScene() {
 
   // 천장 다운라이트 (스포트) — 바닥에 은은한 빛 웅덩이
   [-5.4, -1.2, 3.0].forEach((z) => {
-    const sp = new THREE.SpotLight(0xffd9b0, 26, 13, 0.7, 0.85, 2);
+    const sp = new THREE.SpotLight(0xffd9b0, 36, 13, 0.7, 0.85, 2);
     sp.position.set(0, 3.45, z);
     sp.target.position.set(0, 0, z);
     scene.add(sp); scene.add(sp.target);
