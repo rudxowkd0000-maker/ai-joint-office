@@ -793,7 +793,7 @@ function initScene() {
 
   const M = {
     deck: new THREE.MeshStandardMaterial({ color: 0x232c3c, roughness: 0.42, metalness: 0.45, envMapIntensity: 0.8 }),
-    slab: new THREE.MeshStandardMaterial({ color: 0x0b0f18, roughness: 0.75, metalness: 0.25 }),
+    slab: new THREE.MeshStandardMaterial({ color: 0x05080e, roughness: 0.92, metalness: 0.1, envMapIntensity: 0.15 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x46536a, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.1 }),
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x1d2634, roughness: 0.45, metalness: 0.75, envMapIntensity: 0.9 }),
     wall: new THREE.MeshStandardMaterial({ color: 0x111a27, roughness: 0.88, metalness: 0.12, envMapIntensity: 0.25, emissive: 0x070d16 }),
