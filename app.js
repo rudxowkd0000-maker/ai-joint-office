@@ -914,7 +914,7 @@ function initScene() {
   // 회의 테이블
   const conf = new THREE.Group();
   conf.position.set(0, 0, -4.3);
-  const tTop = box(4.8, 0.08, 1.7, new THREE.MeshStandardMaterial({ color: 0x2b3648, roughness: 0.18, metalness: 0.6, envMapIntensity: 1.1 }));
+  const tTop = box(4.8, 0.08, 1.7, new THREE.MeshStandardMaterial({ color: 0x1b2432, roughness: 0.42, metalness: 0.4, envMapIntensity: 0.45 }));
   tTop.position.y = 0.73; conf.add(tTop);
   [-1.7, 1.7].forEach(x => {
     const leg = box(0.14, 0.68, 1.2, M.darkMetal);
@@ -939,7 +939,7 @@ function initScene() {
   bar.rotation.y = Math.PI / 2;
   const counter = box(3.6, 0.94, 0.62, new THREE.MeshStandardMaterial({ color: 0x1e2836, roughness: 0.35, metalness: 0.5, envMapIntensity: 0.9 }));
   counter.position.y = 0.47; bar.add(counter);
-  const counterTop = box(3.8, 0.05, 0.74, new THREE.MeshStandardMaterial({ color: 0x3d4d64, roughness: 0.15, metalness: 0.8, envMapIntensity: 1.2 }));
+  const counterTop = box(3.8, 0.05, 0.74, new THREE.MeshStandardMaterial({ color: 0x2a3a4e, roughness: 0.4, metalness: 0.55, envMapIntensity: 0.5 }));
   counterTop.position.y = 0.96; bar.add(counterTop);
   const barGlow = box(3.4, 0.02, 0.02, new THREE.MeshBasicMaterial({ color: 0xffb877, toneMapped: false }));
   barGlow.position.set(0, 0.9, -0.32); bar.add(barGlow);
