@@ -617,8 +617,8 @@ function initScene() {
   scene.environment = envTex;
 
   /* ---------- 조명 ---------- */
-  scene.add(new THREE.AmbientLight(0x33455f, 2.1));
-  scene.add(new THREE.HemisphereLight(0x8fb0dd, 0x161d2a, 2.1));
+  scene.add(new THREE.AmbientLight(0x2a3a52, 1.0));
+  scene.add(new THREE.HemisphereLight(0x6f8fbb, 0x131a26, 1.35));
 
   const moonLight = new THREE.DirectionalLight(0xb4d0ff, 2.0);
   moonLight.position.set(-18, 26, -38);
@@ -779,7 +779,7 @@ function initScene() {
     slab: new THREE.MeshStandardMaterial({ color: 0x0b0f18, roughness: 0.75, metalness: 0.25 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x46536a, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.1 }),
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x1d2634, roughness: 0.45, metalness: 0.75, envMapIntensity: 0.9 }),
-    wall: new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.85, metalness: 0.15, envMapIntensity: 0.5 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0x0d1520, roughness: 0.9, metalness: 0.12, envMapIntensity: 0.25 }),
     glass: new THREE.MeshStandardMaterial({
       color: 0xbcdcff, transparent: true, opacity: 0.07, roughness: 0.05,
       metalness: 0.1, side: THREE.DoubleSide, depthWrite: false,
@@ -1082,7 +1082,7 @@ function initScene() {
 
   /* ---------- 카메라 프리셋 ---------- */
   const PRESETS = {
-    overview: { p: [0, 3.1, 11.9], t: [0, 1.66, -2.0], m: { p: [6.4, 4.2, 12.4], t: [-0.5, 1.5, -1.6] } },
+    overview: { p: [0, 2.95, 10.9], t: [0, 1.78, -2.2], m: { p: [6.2, 4.0, 11.8], t: [-0.5, 1.6, -1.8] } },
     city: { p: [0, 1.98, 2.4], t: [0, 3.6, -70], m: { p: [2.4, 2.0, 3.2], t: [0.5, 4.2, -65] } },
   };
   AGENTS.forEach(a => {
