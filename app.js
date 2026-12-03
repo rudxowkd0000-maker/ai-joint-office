@@ -27,10 +27,10 @@ window.addEventListener('unhandledrejection', (e) => { showError(e.reason || e);
    1. 상수 / 상태
    ------------------------------------------------------------ */
 const AGENTS = [
-  { id: 'mingki', name: '밍키', role: '피클 · 총괄 코디네이터', color: '#38bdf8', short: '밍', x: -9 },
-  { id: 'gemini', name: '제미나이', role: 'Gemini · 리서치', color: '#6366f1', short: '제', x: -3 },
-  { id: 'claude', name: '클로드', role: 'Claude · 기획·문서', color: '#f59e0b', short: '클', x: 3 },
-  { id: 'gpt', name: '지피티', role: 'GPT · 실행·자동화', color: '#10b981', short: '지', x: 9 },
+  { id: 'mingki', name: '밍키', role: '피클 · 총괄 코디네이터', color: '#38bdf8', short: '밍', x: -6.6 },
+  { id: 'gemini', name: '제미나이', role: 'Gemini · 리서치', color: '#6366f1', short: '제', x: -2.2 },
+  { id: 'claude', name: '클로드', role: 'Claude · 기획·문서', color: '#f59e0b', short: '클', x: 2.2 },
+  { id: 'gpt', name: '지피티', role: 'GPT · 실행·자동화', color: '#10b981', short: '지', x: 6.6 },
 ];
 const AGENT_BY_ID = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const AGENT_BY_NAME = Object.fromEntries(AGENTS.map(a => [a.name, a]));
@@ -589,35 +589,55 @@ function initScene() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x070a14, 0.0018);
+  scene.fog = new THREE.FogExp2(0x070a14, 0.0016);
+
   const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 6000);
-  camera.position.set(0, 6.6, 15.5);
+  camera.position.set(0, 5.2, 14.5);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 1.6, -2.5);
+  controls.target.set(0, 1.3, -1.4);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.055;
-  controls.minDistance = 2.5;
-  controls.maxDistance = 70;
-  controls.maxPolarAngle = Math.PI * 0.53;
-  controls.minPolarAngle = 0.12;
+  controls.dampingFactor = 0.06;
+  controls.minDistance = 2.2;
+  controls.maxDistance = 60;
+  controls.maxPolarAngle = Math.PI * 0.54;
+  controls.minPolarAngle = 0.1;
   controls.rotateSpeed = 0.55;
-  controls.zoomSpeed = 0.8;
+  controls.zoomSpeed = 0.85;
   controls.panSpeed = 0.6;
   controls.screenSpacePanning = true;
 
+  /* ---------- 환경 반사 (금속/유리에 은은한 광택) ---------- */
+  const envTex = makeEnvTexture();
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = envTex;
+
   /* ---------- 조명 ---------- */
-  scene.add(new THREE.HemisphereLight(0x5b7fb8, 0x0a0e18, 1.15));
-  const moonLight = new THREE.DirectionalLight(0xa8c8ff, 1.25);
-  moonLight.position.set(-14, 22, -26);
+  scene.add(new THREE.AmbientLight(0x2a3a55, 1.1));
+  scene.add(new THREE.HemisphereLight(0x7d9ccb, 0x121823, 1.5));
+
+  const moonLight = new THREE.DirectionalLight(0xb4d0ff, 1.5);
+  moonLight.position.set(-18, 26, -38);
   scene.add(moonLight);
-  const warmFill = new THREE.DirectionalLight(0xffb277, 0.42);
-  warmFill.position.set(12, 8, 14);
+
+  const warmFill = new THREE.DirectionalLight(0xffb277, 0.5);
+  warmFill.position.set(14, 7, 16);
   scene.add(warmFill);
+
+  // 천장(보이지 않는) 조명 3개
+  [-4.6, 0.4, 5.4].forEach((z, i) => {
+    const l = new THREE.PointLight(0xffd9b0, 34, 17, 2);
+    l.position.set(0, 3.25, z);
+    scene.add(l);
+  });
+  // 회의 테이블 펜던트
+  const pend = new THREE.PointLight(0xffcf9a, 26, 11, 2);
+  pend.position.set(0, 2.5, -4.3);
+  scene.add(pend);
 
   /* ---------- 하늘 ---------- */
   const skyMat = new THREE.ShaderMaterial({
@@ -634,30 +654,28 @@ function initScene() {
       varying vec3 vDir;
       void main(){
         float h = vDir.y;
-        vec3 top = vec3(0.014, 0.022, 0.055);
-        vec3 mid = vec3(0.060, 0.090, 0.185);
-        vec3 hor = vec3(0.300, 0.185, 0.215);
-        vec3 col = mix(hor, mid, smoothstep(-0.02, 0.22, h));
-        col = mix(col, top, smoothstep(0.16, 0.72, h));
-        col = mix(vec3(0.020, 0.028, 0.050), col, smoothstep(-0.30, 0.02, h));
-        // 도시 광공해
-        float glow = exp(-max(h, 0.0) * 9.0) * (1.0 - smoothstep(0.0, 0.5, abs(vDir.x)));
-        col += vec3(0.20, 0.10, 0.06) * glow * 0.7;
+        vec3 top = vec3(0.008, 0.014, 0.038);
+        vec3 mid = vec3(0.040, 0.062, 0.135);
+        vec3 hor = vec3(0.215, 0.135, 0.160);
+        vec3 col = mix(hor, mid, smoothstep(-0.03, 0.20, h));
+        col = mix(col, top, smoothstep(0.14, 0.70, h));
+        col = mix(vec3(0.015, 0.022, 0.040), col, smoothstep(-0.28, 0.01, h));
+        float glow = exp(-max(h, 0.0) * 10.0);
+        col += vec3(0.22, 0.10, 0.055) * glow * 0.55;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 20), skyMat);
-  scene.add(sky);
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 20), skyMat));
 
   // 달
-  const moonPos = new THREE.Vector3(-620, 420, -1500);
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(26, 24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xdfe9ff, toneMapped: false }));
+  const moonPos = new THREE.Vector3(-560, 380, -1400);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(24, 24, 24),
+    new THREE.MeshBasicMaterial({ color: 0xe6eeff, toneMapped: false }));
   moon.position.copy(moonPos);
   scene.add(moon);
-  const moonGlow = makeGlowSprite('#9fc4ff', 420, 0.55);
+  const moonGlow = makeGlowSprite('#9fc4ff', 380, 0.5);
   moonGlow.position.copy(moonPos);
   scene.add(moonGlow);
 
@@ -690,26 +708,25 @@ function initScene() {
         vec3 n = normalize(vN);
         vec3 col;
         if (n.y > 0.55) {
-          col = vec3(0.020, 0.028, 0.045);
-          float beacon = step(0.88, hash(vec2(vSeed * 13.7, 4.1)));
-          col += vec3(1.3, 0.18, 0.10) * beacon * 0.9;
+          col = vec3(0.018, 0.026, 0.042);
+          float beacon = step(0.90, hash(vec2(vSeed * 13.7, 4.1)));
+          col += vec3(1.2, 0.16, 0.09) * beacon * 0.9;
         } else {
           float u = abs(n.x) > 0.5 ? vW.z : vW.x;
-          vec2 c = vec2(u / 2.7 + vSeed * 137.0, vW.y / 3.3);
+          vec2 c = vec2(u / 2.5 + vSeed * 137.0, vW.y / 3.1);
           vec2 cell = floor(c);
           vec2 f = fract(c);
-          float lit = step(0.55, hash(cell + vSeed * 39.0));
-          float win = smoothstep(0.14, 0.24, f.x) * smoothstep(0.86, 0.76, f.x)
-                    * smoothstep(0.18, 0.30, f.y) * smoothstep(0.82, 0.70, f.y);
+          float lit = step(0.58, hash(cell + vSeed * 39.0));
+          float win = smoothstep(0.15, 0.26, f.x) * smoothstep(0.85, 0.74, f.x)
+                    * smoothstep(0.20, 0.32, f.y) * smoothstep(0.80, 0.68, f.y);
           float warm = step(0.52, hash(cell * 1.73 + vSeed * 7.0));
-          vec3 wc = mix(vec3(0.42, 0.62, 1.0), vec3(1.0, 0.78, 0.48), warm);
-          float flick = 0.82 + 0.18 * sin(uTime * 0.8 + hash(cell) * 40.0);
-          float dim = 0.55 + 0.45 * smoothstep(-150.0, 20.0, vW.y);
-          col = vec3(0.012, 0.018, 0.032) + wc * win * lit * flick * dim * 1.5;
-          col += vec3(0.018, 0.030, 0.055) * (0.35 + 0.65 * f.y);
+          vec3 wc = mix(vec3(0.40, 0.58, 1.0), vec3(1.0, 0.76, 0.46), warm);
+          float flick = 0.84 + 0.16 * sin(uTime * 0.8 + hash(cell) * 40.0);
+          col = vec3(0.010, 0.015, 0.028) + wc * win * lit * flick * 1.45;
+          col += vec3(0.014, 0.024, 0.045) * (0.35 + 0.65 * f.y);
         }
         float d = length(vW - cameraPosition);
-        float fog = smoothstep(120.0, 900.0, d);
+        float fog = smoothstep(160.0, 950.0, d);
         col = mix(col, uFog, fog);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
@@ -719,24 +736,27 @@ function initScene() {
 
   const bGeo = new THREE.BoxGeometry(1, 1, 1);
   const items = [];
-  const STEP = 27;
-  for (let gx = -19; gx <= 19; gx++) {
-    for (let gz = -22; gz <= 11; gz++) {
-      const x = gx * STEP + (Math.random() - 0.5) * 10;
-      const z = gz * STEP + (Math.random() - 0.5) * 10;
+  const STEP = 30;
+  const BASE_Y = -205;
+  for (let gx = -18; gx <= 18; gx++) {
+    for (let gz = -20; gz <= 9; gz++) {
+      const x = gx * STEP + (Math.random() - 0.5) * 12;
+      const z = gz * STEP + (Math.random() - 0.5) * 12;
       const r = Math.hypot(x, z);
-      if (r < 52) continue;                       // 사무실 주변 비움
-      if (Math.random() < 0.10) continue;          // 빈 필지
-      const h = 42 + Math.pow(Math.random(), 2.0) * 110 + (r > 240 ? Math.random() * 55 : 0);
-      const w = 9 + Math.random() * 13;
-      const d = 9 + Math.random() * 13;
+      if (r < 78) continue;
+      if (Math.random() < 0.14) continue;
+      let h;
+      if (r < 200) h = 100 + Math.random() * 65;
+      else if (r < 380) h = 120 + Math.random() * 105;
+      else h = 130 + Math.random() * 175;
+      const w = 11 + Math.random() * 15;
+      const d = 11 + Math.random() * 15;
       items.push({ x, z, w, d, h, seed: Math.random() * 100 });
     }
   }
   const city = new THREE.InstancedMesh(bGeo, cityMat, items.length);
   const seeds = new Float32Array(items.length);
   const dummy = new THREE.Object3D();
-  const BASE_Y = -190;
   items.forEach((b, i) => {
     dummy.position.set(b.x, BASE_Y + b.h / 2, b.z);
     dummy.rotation.y = 0;
@@ -750,176 +770,184 @@ function initScene() {
   city.frustumCulled = false;
   scene.add(city);
 
-  /* ---------- 오피스 ---------- */
+  /* ---------- 오피스 (22 x 15 x 3.6) ---------- */
   const office = new THREE.Group();
   scene.add(office);
 
   const M = {
-    deck: new THREE.MeshStandardMaterial({ color: 0x11161f, roughness: 0.42, metalness: 0.55 }),
-    deckDark: new THREE.MeshStandardMaterial({ color: 0x0a0e16, roughness: 0.72, metalness: 0.28 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0x303a4a, roughness: 0.34, metalness: 0.92 }),
-    darkMetal: new THREE.MeshStandardMaterial({ color: 0x161d28, roughness: 0.5, metalness: 0.7 }),
-    wall: new THREE.MeshStandardMaterial({ color: 0x0d1220, roughness: 0.85, metalness: 0.12 }),
+    deck: new THREE.MeshStandardMaterial({ color: 0x232c3c, roughness: 0.42, metalness: 0.45, envMapIntensity: 0.8 }),
+    slab: new THREE.MeshStandardMaterial({ color: 0x0b0f18, roughness: 0.75, metalness: 0.25 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x46536a, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.1 }),
+    darkMetal: new THREE.MeshStandardMaterial({ color: 0x1d2634, roughness: 0.45, metalness: 0.75, envMapIntensity: 0.9 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.85, metalness: 0.15, envMapIntensity: 0.5 }),
     glass: new THREE.MeshStandardMaterial({
-      color: 0xa8d8ff, transparent: true, opacity: 0.055, roughness: 0.06,
-      metalness: 0.0, side: THREE.DoubleSide, depthWrite: false,
+      color: 0xbcdcff, transparent: true, opacity: 0.07, roughness: 0.05,
+      metalness: 0.1, side: THREE.DoubleSide, depthWrite: false,
     }),
-    fabric: new THREE.MeshStandardMaterial({ color: 0x1a2130, roughness: 0.95, metalness: 0.0 }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0x2a3446, roughness: 0.95, metalness: 0.0 }),
   };
 
   const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  const RW = 22, RD = 15, RH = 3.6;
 
   // 바닥 슬라브
-  const slab = box(30, 0.7, 21, M.deckDark);
-  slab.position.set(0, -0.36, 0.6);
+  const slab = box(RW + 1.6, 0.55, RD + 1.6, M.slab);
+  slab.position.set(0, -0.3, 0);
   office.add(slab);
 
   const floorTex = makeFloorTexture();
   floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
-  floorTex.repeat.set(7, 5);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(29.4, 20),
+  floorTex.repeat.set(5.5, 3.8);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD),
     new THREE.MeshStandardMaterial({
-      color: 0x0d131d, roughness: 0.26, metalness: 0.62,
-      map: floorTex, emissiveMap: floorTex, emissive: 0x2b4a72, emissiveIntensity: 0.35,
+      color: 0x1a2331, roughness: 0.16, metalness: 0.78, envMapIntensity: 1.25,
+      map: floorTex, emissiveMap: floorTex, emissive: 0x3d6091, emissiveIntensity: 0.5,
     }));
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0.005, 0.6);
+  floor.position.set(0, 0.004, 0);
   office.add(floor);
 
   // 슬라브 가장자리 발광
-  const edgeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.55 });
-  const edge = box(30.1, 0.035, 21.1, edgeMat);
-  edge.position.set(0, -0.02, 0.6);
+  const edge = box(RW + 1.62, 0.03, RD + 1.62,
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.5 }));
+  edge.position.set(0, -0.02, 0);
   office.add(edge);
-  const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(34, 25),
-    new THREE.MeshBasicMaterial({ color: 0x1d4b7a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(RW + 6, RD + 6),
+    new THREE.MeshBasicMaterial({ color: 0x1d4b7a, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   underGlow.rotation.x = -Math.PI / 2;
-  underGlow.position.set(0, -0.75, 0.6);
+  underGlow.position.set(0, -0.62, 0);
   office.add(underGlow);
 
-  // 유리 커튼월 (앞면 z = -9)
+  // 유리 커튼월 (앞면 z = -RD/2)
   const glassWall = new THREE.Group();
-  glassWall.position.set(0, 0, -9);
-  const paneW = 29.4 / 5;
-  for (let i = 0; i < 5; i++) {
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(paneW - 0.16, 4.1), M.glass);
-    pane.position.set(-14.7 + paneW / 2 + i * paneW, 2.05, 0);
+  glassWall.position.set(0, 0, -RD / 2);
+  const panes = 5, paneW = RW / panes;
+  for (let i = 0; i < panes; i++) {
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(paneW - 0.14, RH - 0.16), M.glass);
+    pane.position.set(-RW / 2 + paneW / 2 + i * paneW, RH / 2, 0);
     glassWall.add(pane);
   }
-  // 창틀
-  for (let i = 0; i <= 5; i++) {
-    const mull = box(0.07, 4.2, 0.14, M.metal);
-    mull.position.set(-14.7 + i * paneW, 2.1, 0);
+  for (let i = 0; i <= panes; i++) {
+    const mull = box(0.06, RH, 0.12, M.metal);
+    mull.position.set(-RW / 2 + i * paneW, RH / 2, 0);
     glassWall.add(mull);
   }
-  const topRail = box(29.4, 0.12, 0.18, M.metal); topRail.position.set(0, 4.16, 0);
-  const botRail = box(29.4, 0.12, 0.18, M.metal); botRail.position.set(0, 0.06, 0);
+  const topRail = box(RW, 0.1, 0.16, M.metal); topRail.position.set(0, RH - 0.05, 0);
+  const botRail = box(RW, 0.1, 0.16, M.metal); botRail.position.set(0, 0.05, 0);
   glassWall.add(topRail, botRail);
   office.add(glassWall);
 
   // 유리 반사 하이라이트
-  const reflectMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const reflect = new THREE.Mesh(new THREE.PlaneGeometry(29.4, 4.1), reflectMat);
-  reflect.position.set(0, 2.05, -8.94);
+  const reflect = new THREE.Mesh(new THREE.PlaneGeometry(RW, RH - 0.2),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  reflect.position.set(0, RH / 2, -RD / 2 + 0.06);
   office.add(reflect);
 
   // 측벽
   [-1, 1].forEach(sx => {
-    const wall = box(0.3, 4.2, 20, M.wall);
-    wall.position.set(sx * 14.85, 2.1, 0.6);
+    const wall = box(0.25, RH, RD, M.wall);
+    wall.position.set(sx * (RW / 2 + 0.14), RH / 2, 0);
     office.add(wall);
-    const strip = box(0.06, 0.05, 19.4, new THREE.MeshBasicMaterial({ color: 0x2f6fa8, toneMapped: false }));
-    strip.position.set(sx * 14.68, 3.95, 0.6);
+    // 코브 조명 (간접조명 느낌)
+    const strip = box(0.05, 0.05, RD - 1.2, new THREE.MeshBasicMaterial({ color: 0xffd9a8, toneMapped: false, transparent: true, opacity: 0.85 }));
+    strip.position.set(sx * (RW / 2 - 0.06), RH - 0.28, 0);
     office.add(strip);
-    // 벽면 패널 라인
-    for (let i = 0; i < 4; i++) {
-      const p = box(0.04, 2.2, 0.03, new THREE.MeshBasicMaterial({ color: 0x1b3b5c, toneMapped: false }));
-      p.position.set(sx * 14.68, 2.0, -7 + i * 4.6);
+    // 벽면 세로 패널 라인
+    for (let i = 0; i < 5; i++) {
+      const p = box(0.03, RH * 0.62, 0.025, new THREE.MeshBasicMaterial({ color: 0x2f5f8f, toneMapped: false, transparent: true, opacity: 0.55 }));
+      p.position.set(sx * (RW / 2 - 0.02), RH * 0.48, -RD / 2 + 1.6 + i * 3);
       office.add(p);
     }
   });
 
-  // 천장 라이트 바
-  for (let i = 0; i < 3; i++) {
-    const bar = box(13, 0.06, 0.16, new THREE.MeshBasicMaterial({ color: 0xfff1d6, toneMapped: false }));
-    bar.position.set(0, 4.05, 4.5 - i * 5.2);
-    bar.material.color.setHex(0xffe9c7);
-    office.add(bar);
-    const l = new THREE.PointLight(0xffd9a8, 14, 16, 2);
-    l.position.set(0, 3.85, 4.5 - i * 5.2);
-    office.add(l);
-  }
+  // 창 상단 코브
+  const winCove = box(RW - 1.2, 0.05, 0.05, new THREE.MeshBasicMaterial({ color: 0xbfe4ff, toneMapped: false, transparent: true, opacity: 0.6 }));
+  winCove.position.set(0, RH - 0.22, -RD / 2 + 0.25);
+  office.add(winCove);
+
+  // 뒤쪽(카메라 쪽) 낮은 파티션 — 공간 인지용
+  const backLow = box(RW + 0.4, 0.1, 0.5, M.darkMetal);
+  backLow.position.set(0, 0.05, RD / 2 + 0.1);
+  office.add(backLow);
 
   /* ---------- 가구 헬퍼 ---------- */
-  function chair(color = 0x1c2433) {
+  function chair(color = 0x2a3446) {
     const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0.05 });
-    const seat = box(0.56, 0.09, 0.56, mat); seat.position.y = 0.46; g.add(seat);
-    const back = box(0.56, 0.62, 0.09, mat); back.position.set(0, 0.79, 0.26); back.rotation.x = -0.13; g.add(back);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.44, 8), M.metal);
-    pole.position.y = 0.22; g.add(pole);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.04, 12), M.metal);
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0.05, envMapIntensity: 0.4 });
+    const seat = box(0.5, 0.08, 0.5, mat); seat.position.y = 0.44; g.add(seat);
+    const back = box(0.5, 0.56, 0.08, mat); back.position.set(0, 0.73, 0.23); back.rotation.x = -0.12; g.add(back);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 8), M.metal);
+    pole.position.y = 0.21; g.add(pole);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 12), M.metal);
     base.position.y = 0.02; g.add(base);
     return g;
   }
 
   function plant(x, z, s = 1) {
     const g = new THREE.Group();
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.44, 12),
-      new THREE.MeshStandardMaterial({ color: 0x1b2330, roughness: 0.6, metalness: 0.4 }));
-    pot.position.y = 0.22; g.add(pot);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x1f4a37, roughness: 0.8, metalness: 0.05, emissive: 0x0a1d15 });
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.4, 12),
+      new THREE.MeshStandardMaterial({ color: 0x25303f, roughness: 0.55, metalness: 0.45 }));
+    pot.position.y = 0.2; g.add(pot);
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2a6047, roughness: 0.8, metalness: 0.05, emissive: 0x0c2419, envMapIntensity: 0.5 });
     for (let i = 0; i < 5; i++) {
-      const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26 + Math.random() * 0.12, 0), leafMat);
-      leaf.position.set((Math.random() - 0.5) * 0.4, 0.6 + i * 0.15, (Math.random() - 0.5) * 0.4);
-      leaf.scale.set(1, 0.7, 1);
+      const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 + Math.random() * 0.1, 0), leafMat);
+      leaf.position.set((Math.random() - 0.5) * 0.34, 0.52 + i * 0.13, (Math.random() - 0.5) * 0.34);
+      leaf.scale.set(1, 0.72, 1);
       g.add(leaf);
     }
     g.position.set(x, 0, z); g.scale.setScalar(s);
     return g;
   }
 
-  // 화분
-  office.add(plant(-13.4, 8.0, 1.35));
-  office.add(plant(13.4, 8.0, 1.35));
-  office.add(plant(-13.4, -7.4, 0.95));
-  office.add(plant(13.4, -7.4, 0.95));
+  office.add(plant(-RW / 2 + 1.1, RD / 2 - 1.4, 1.25));
+  office.add(plant(RW / 2 - 1.1, RD / 2 - 1.4, 1.25));
+  office.add(plant(-RW / 2 + 1.0, -RD / 2 + 1.2, 0.9));
+  office.add(plant(RW / 2 - 1.0, -RD / 2 + 1.2, 0.9));
+
+  // 러그 (회의 공간)
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.2),
+    new THREE.MeshStandardMaterial({ color: 0x1b2534, roughness: 0.98, metalness: 0, envMapIntensity: 0.25 }));
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(0, 0.012, -4.3);
+  office.add(rug);
 
   // 회의 테이블
   const conf = new THREE.Group();
-  conf.position.set(0, 0, -4.6);
-  const tTop = box(6.4, 0.09, 2.2, new THREE.MeshStandardMaterial({ color: 0x141b27, roughness: 0.25, metalness: 0.55 }));
-  tTop.position.y = 0.74; conf.add(tTop);
-  const tLegMat = M.darkMetal;
-  [-2.4, 2.4].forEach(x => {
-    const leg = box(0.16, 0.7, 1.5, tLegMat);
-    leg.position.set(x, 0.36, 0); conf.add(leg);
+  conf.position.set(0, 0, -4.3);
+  const tTop = box(4.8, 0.08, 1.7, new THREE.MeshStandardMaterial({ color: 0x2b3648, roughness: 0.18, metalness: 0.6, envMapIntensity: 1.1 }));
+  tTop.position.y = 0.73; conf.add(tTop);
+  [-1.7, 1.7].forEach(x => {
+    const leg = box(0.14, 0.68, 1.2, M.darkMetal);
+    leg.position.set(x, 0.35, 0); conf.add(leg);
   });
-  // 테이블 위 홀로그램 프로젝션 라인
-  const tLine = box(6.0, 0.008, 0.02, new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.75 }));
-  tLine.position.set(0, 0.792, 0); conf.add(tLine);
-  // 의자 6
-  [[-2, -1.5, 0], [0, -1.5, 0], [2, -1.5, 0], [-2, 1.5, Math.PI], [0, 1.5, Math.PI], [2, 1.5, Math.PI]].forEach(([x, z, ry]) => {
-    const c = chair(0x18202c); c.position.set(x, 0, z); c.rotation.y = ry; conf.add(c);
+  const tLine = box(4.4, 0.008, 0.02, new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.7 }));
+  tLine.position.set(0, 0.775, 0); conf.add(tLine);
+  // 펜던트 등
+  const pendShade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 16, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x33404f, roughness: 0.4, metalness: 0.85, emissive: 0xffb066, emissiveIntensity: 0.35, side: THREE.DoubleSide }));
+  pendShade.position.set(0, 2.55, 0); conf.add(pendShade);
+  const pendWire = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.1, 6), M.darkMetal);
+  pendWire.position.set(0, 3.0, 0); conf.add(pendWire);
+  [[-1.5, -1.2, 0], [0, -1.2, 0], [1.5, -1.2, 0], [-1.5, 1.2, Math.PI], [0, 1.2, Math.PI], [1.5, 1.2, Math.PI]].forEach(([x, z, ry]) => {
+    const c = chair(0x243044); c.position.set(x, 0, z); c.rotation.y = ry; conf.add(c);
   });
   office.add(conf);
 
   // 리셉션 바 (뒤쪽)
   const bar = new THREE.Group();
-  bar.position.set(0, 0, 7.2);
-  const counter = box(5.6, 1.02, 0.85, new THREE.MeshStandardMaterial({ color: 0x121924, roughness: 0.35, metalness: 0.45 }));
-  counter.position.y = 0.51; bar.add(counter);
-  const counterTop = box(5.9, 0.06, 1.0, new THREE.MeshStandardMaterial({ color: 0x223246, roughness: 0.2, metalness: 0.75 }));
-  counterTop.position.y = 1.05; bar.add(counterTop);
-  const barGlow = box(5.4, 0.03, 0.03, new THREE.MeshBasicMaterial({ color: 0xffb877, toneMapped: false }));
-  barGlow.position.set(0, 0.98, -0.44); bar.add(barGlow);
-  // 후면 선반
-  const shelf = box(5.0, 1.6, 0.12, new THREE.MeshStandardMaterial({ color: 0x0b1018, roughness: 0.8, metalness: 0.2 }));
-  shelf.position.set(0, 1.9, -1.15); bar.add(shelf);
-  for (let i = 0; i < 8; i++) {
-    const b = box(0.12, 0.26 + Math.random() * 0.18, 0.12,
-      new THREE.MeshStandardMaterial({ color: 0x2a3a4e, roughness: 0.3, metalness: 0.6, emissive: 0x101820 }));
-    b.position.set(-2.1 + i * 0.6, 1.45 + Math.random() * 0.5, -1.06);
+  bar.position.set(0, 0, RD / 2 - 1.5);
+  const counter = box(4.6, 0.98, 0.72, new THREE.MeshStandardMaterial({ color: 0x1e2836, roughness: 0.35, metalness: 0.5, envMapIntensity: 0.9 }));
+  counter.position.y = 0.49; bar.add(counter);
+  const counterTop = box(4.85, 0.055, 0.86, new THREE.MeshStandardMaterial({ color: 0x39485e, roughness: 0.15, metalness: 0.8, envMapIntensity: 1.2 }));
+  counterTop.position.y = 1.0; bar.add(counterTop);
+  const barGlow = box(4.4, 0.025, 0.025, new THREE.MeshBasicMaterial({ color: 0xffb877, toneMapped: false }));
+  barGlow.position.set(0, 0.94, -0.37); bar.add(barGlow);
+  const shelf = box(4.2, 1.4, 0.1, new THREE.MeshStandardMaterial({ color: 0x101825, roughness: 0.8, metalness: 0.2 }));
+  shelf.position.set(0, 1.75, -0.95); bar.add(shelf);
+  for (let i = 0; i < 7; i++) {
+    const b = box(0.11, 0.22 + Math.random() * 0.16, 0.11,
+      new THREE.MeshStandardMaterial({ color: 0x3a4c63, roughness: 0.25, metalness: 0.7, emissive: 0x0d1621 }));
+    b.position.set(-1.65 + i * 0.55, 1.32 + Math.random() * 0.45, -0.88);
     bar.add(b);
   }
   office.add(bar);
@@ -935,75 +963,73 @@ function initScene() {
     g.userData.agentId = agent.id;
 
     // 바닥 링
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.42, 1.58, 72),
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.16, 1.3, 72),
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.42, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.015;
     g.add(ring);
 
     // 빛 기둥
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 3.4, 32, 1, true),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.055, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    beam.position.y = 1.7;
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.24, 3.2, 32, 1, true),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.05, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    beam.position.y = 1.6;
     g.add(beam);
 
     // 데스크
-    const deskTop = box(2.7, 0.08, 1.15, M.deck);
-    deskTop.position.set(0, 0.75, 0); g.add(deskTop);
-    const deskEdge = box(2.72, 0.012, 0.035, new THREE.MeshBasicMaterial({ color, toneMapped: false }));
-    deskEdge.position.set(0, 0.795, -0.575); g.add(deskEdge);
-    [-1.15, 1.15].forEach(x => {
-      const leg = box(0.09, 0.72, 0.9, M.metal);
-      leg.position.set(x, 0.36, 0); g.add(leg);
+    const deskTop = box(2.05, 0.07, 0.92, M.deck);
+    deskTop.position.set(0, 0.74, 0); g.add(deskTop);
+    const deskEdge = box(2.07, 0.012, 0.03, new THREE.MeshBasicMaterial({ color, toneMapped: false }));
+    deskEdge.position.set(0, 0.78, -0.46); g.add(deskEdge);
+    [-0.88, 0.88].forEach(x => {
+      const leg = box(0.07, 0.7, 0.72, M.metal);
+      leg.position.set(x, 0.35, 0); g.add(leg);
     });
 
     // 모니터
-    const monFrame = box(1.15, 0.66, 0.06, M.metal);
-    monFrame.position.set(0, 1.2, -0.32); monFrame.rotation.x = -0.05; g.add(monFrame);
+    const monFrame = box(0.94, 0.56, 0.05, M.metal);
+    monFrame.position.set(0, 1.14, -0.24); monFrame.rotation.x = -0.05; g.add(monFrame);
     const screenTex = makeScreenTexture(agent.color, idx);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.58),
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.49),
       new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
-    screen.position.set(0, 1.2, -0.286); screen.rotation.x = -0.05; g.add(screen);
-    const monNeck = box(0.07, 0.2, 0.07, M.metal); monNeck.position.set(0, 0.86, -0.34); g.add(monNeck);
-    const monBase = box(0.42, 0.02, 0.24, M.metal); monBase.position.set(0, 0.795, -0.34); g.add(monBase);
+    screen.position.set(0, 1.14, -0.212); screen.rotation.x = -0.05; g.add(screen);
+    const monNeck = box(0.06, 0.17, 0.06, M.metal); monNeck.position.set(0, 0.83, -0.26); g.add(monNeck);
+    const monBase = box(0.34, 0.02, 0.2, M.metal); monBase.position.set(0, 0.775, -0.26); g.add(monBase);
 
     // 키보드 / 마우스
-    const kb = box(0.7, 0.03, 0.22, M.darkMetal); kb.position.set(0, 0.80, 0.12); g.add(kb);
-    const ms = box(0.1, 0.03, 0.15, M.darkMetal); ms.position.set(0.52, 0.80, 0.12); g.add(ms);
+    const kb = box(0.58, 0.025, 0.19, M.darkMetal); kb.position.set(0, 0.79, 0.1); g.add(kb);
+    const ms = box(0.09, 0.025, 0.13, M.darkMetal); ms.position.set(0.44, 0.79, 0.1); g.add(ms);
 
     // 데스크 램프
-    const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 8), M.metal);
-    lampPole.position.set(1.12, 1.05, -0.1); g.add(lampPole);
-    const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.14, 12, 1, true),
-      new THREE.MeshStandardMaterial({ color: 0x2b3546, roughness: 0.4, metalness: 0.8, emissive: 0xffb066, emissiveIntensity: 0.55 }));
-    lampHead.position.set(1.12, 1.34, -0.1); lampHead.rotation.x = Math.PI; g.add(lampHead);
-    const lampLight = new THREE.PointLight(0xffbe83, 3.2, 4.2, 2);
-    lampLight.position.set(1.12, 1.24, -0.1); g.add(lampLight);
+    const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 8), M.metal);
+    lampPole.position.set(0.9, 1.0, -0.08); g.add(lampPole);
+    const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 12, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0x3a4658, roughness: 0.35, metalness: 0.85, emissive: 0xffb066, emissiveIntensity: 0.9, side: THREE.DoubleSide }));
+    lampHead.position.set(0.9, 1.27, -0.08); g.add(lampHead);
+    const lampLight = new THREE.PointLight(0xffbe83, 4.2, 3.6, 2);
+    lampLight.position.set(0.9, 1.18, -0.08); g.add(lampLight);
 
     // 의자
-    const ch = chair(0x1b2331); ch.position.set(0, 0, 1.05); ch.rotation.y = Math.PI; g.add(ch);
+    const ch = chair(0x28334a); ch.position.set(0, 0, 0.95); ch.rotation.y = Math.PI; g.add(ch);
 
-    // 코어 (부유 구체)
+    // 코어
     const coreMat = new THREE.MeshStandardMaterial({
-      color, emissive: color, emissiveIntensity: 2.1, roughness: 0.18, metalness: 0.65,
+      color, emissive: color, emissiveIntensity: 2.4, roughness: 0.16, metalness: 0.7,
     });
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), coreMat);
-    core.position.set(0, 2.05, -0.1);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), coreMat);
+    core.position.set(0, 1.95, -0.06);
     g.add(core);
-    const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1),
-      new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.28, toneMapped: false }));
+    const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 1),
+      new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.3, toneMapped: false }));
     wire.position.copy(core.position);
     g.add(wire);
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.008, 8, 80),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, toneMapped: false }));
-    ring2.position.copy(core.position);
-    ring2.rotation.x = Math.PI / 2.3;
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.007, 8, 80),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, toneMapped: false }));
+    ring2.position.copy(core.position); ring2.rotation.x = Math.PI / 2.3;
     g.add(ring2);
-    const ring3 = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.005, 8, 80),
+    const ring3 = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.005, 8, 80),
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.4, toneMapped: false }));
-    ring3.position.copy(core.position);
-    ring3.rotation.x = Math.PI / 1.7; ring3.rotation.y = 0.6;
+    ring3.position.copy(core.position); ring3.rotation.x = Math.PI / 1.7; ring3.rotation.y = 0.6;
     g.add(ring3);
-    const coreLight = new THREE.PointLight(color, 5.5, 6.5, 2);
+    const coreLight = new THREE.PointLight(color, 6.5, 5, 2);
     coreLight.position.copy(core.position);
     g.add(coreLight);
 
@@ -1012,13 +1038,13 @@ function initScene() {
     const labelTex = new THREE.CanvasTexture(labelData.canvas);
     labelTex.colorSpace = THREE.SRGBColorSpace;
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthWrite: false, toneMapped: false }));
-    label.scale.set(2.5, 0.88, 1);
-    label.position.set(0, 2.95, -0.1);
+    label.scale.set(2.0, 0.7, 1);
+    label.position.set(0, 2.78, -0.06);
     g.add(label);
 
-    // 호버 안내판 (책상 앞)
-    const plate = box(0.62, 0.16, 0.02, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, toneMapped: false }));
-    plate.position.set(0, 0.70, -0.6); g.add(plate);
+    // 명패
+    const plate = box(0.5, 0.13, 0.015, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28, toneMapped: false }));
+    plate.position.set(0, 0.7, -0.47); g.add(plate);
 
     office.add(g);
     pickables.push(g);
@@ -1026,34 +1052,34 @@ function initScene() {
   });
 
   /* ---------- 부유 입자 ---------- */
-  const pCount = 260;
+  const pCount = 240;
   const pPos = new Float32Array(pCount * 3);
   for (let i = 0; i < pCount; i++) {
-    pPos[i * 3] = (Math.random() - 0.5) * 28;
-    pPos[i * 3 + 1] = Math.random() * 4.2;
-    pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+    pPos[i * 3] = (Math.random() - 0.5) * 21;
+    pPos[i * 3 + 1] = Math.random() * 3.4;
+    pPos[i * 3 + 2] = (Math.random() - 0.5) * 14;
   }
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({
-    color: 0x9fc4ff, size: 0.017, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending,
+    color: 0xbcd8ff, size: 0.014, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending,
   }));
   office.add(dust);
 
   /* ---------- 카메라 프리셋 ---------- */
   const PRESETS = {
-    overview: { p: [0, 6.8, 16.2], t: [0, 1.55, -2.4], m: { p: [13.2, 8.4, 15.8], t: [-1.6, 1.3, -1.2] } },
-    city: { p: [0, 2.1, 3.4], t: [0, 4.6, -75], m: { p: [3.2, 2.35, 5.4], t: [0.4, 5.2, -70] } },
+    overview: { p: [0, 4.3, 11.8], t: [0, 1.25, -1.4], m: { p: [7.2, 5.0, 12.2], t: [-0.6, 1.1, -1.2] } },
+    city: { p: [0, 1.95, 2.6], t: [0, 3.4, -70], m: { p: [2.6, 2.0, 3.6], t: [0.6, 4.2, -65] } },
   };
   AGENTS.forEach(a => {
     PRESETS[a.id] = {
-      p: [a.x * 0.9, 2.45, 6.4], t: [a.x, 1.55, 0.6],
-      m: { p: [a.x * 0.95, 2.8, 9.0], t: [a.x, 1.62, 0.6] },
+      p: [a.x * 0.86, 2.15, 4.9], t: [a.x, 1.35, 0.9],
+      m: { p: [a.x * 0.95, 2.5, 7.0], t: [a.x, 1.4, 0.9] },
     };
   });
 
   let tween = null;
-  function setCam(key, dur = 1.15) {
+  function setCam(key, dur = 1.1) {
     const pr = PRESETS[key];
     if (!pr) return;
     const v = (camera.aspect < 1.0 && pr.m) ? pr.m : pr;
@@ -1071,10 +1097,8 @@ function initScene() {
   const pointer = new THREE.Vector2();
   let downPos = null;
 
-  function onPointerDown(e) {
-    downPos = { x: e.clientX, y: e.clientY };
-  }
-  function onPointerUp(e) {
+  renderer.domElement.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+  renderer.domElement.addEventListener('pointerup', (e) => {
     if (!downPos) return;
     const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
     downPos = null;
@@ -1090,14 +1114,12 @@ function initScene() {
       showAgentCard(o.userData.agentId);
       pulseStation(o.userData.agentId);
     }
-  }
-  renderer.domElement.addEventListener('pointerdown', onPointerDown);
-  renderer.domElement.addEventListener('pointerup', onPointerUp);
+  });
 
   /* ---------- 애니메이션 ---------- */
   const clock = new THREE.Clock();
-  let camUserInteracted = false;
-  controls.addEventListener('start', () => { tween = null; camUserInteracted = true; });
+  const selScale = new THREE.Vector3();
+  controls.addEventListener('start', () => { tween = null; });
 
   function animate() {
     const dt = Math.min(clock.getDelta(), 0.05);
@@ -1112,31 +1134,28 @@ function initScene() {
     }
 
     cityMat.uniforms.uTime.value = t;
-    skyMat.uniforms.uTime.value = t;
 
     stations.forEach((s) => {
-      const bob = Math.sin(t * 1.15 + s.seed) * 0.06;
-      s.core.position.y = 2.05 + bob;
+      const bob = Math.sin(t * 1.15 + s.seed) * 0.05;
+      s.core.position.y = 1.95 + bob;
       s.core.rotation.y = t * 0.6 + s.seed;
       s.core.rotation.x = t * 0.25;
       s.wire.position.y = s.core.position.y;
       s.wire.rotation.y = -t * 0.35;
       s.ring2.position.y = s.core.position.y;
       s.ring2.rotation.z = t * 0.9;
-      s.ring3.position.y = s.core.position.y + Math.sin(t * 0.8 + s.seed) * 0.03;
+      s.ring3.position.y = s.core.position.y + Math.sin(t * 0.8 + s.seed) * 0.025;
       s.ring3.rotation.z = -t * 0.6;
-      s.label.position.y = 2.95 + Math.sin(t * 0.9 + s.seed) * 0.035;
-      const pulse = 0.36 + 0.16 * Math.sin(t * 1.6 + s.seed);
-      s.ring.material.opacity = pulse;
-      s.beam.material.opacity = 0.045 + 0.02 * Math.sin(t * 1.2 + s.seed);
+      s.label.position.y = 2.78 + Math.sin(t * 0.9 + s.seed) * 0.03;
+      s.ring.material.opacity = 0.36 + 0.16 * Math.sin(t * 1.6 + s.seed);
+      s.beam.material.opacity = 0.042 + 0.018 * Math.sin(t * 1.2 + s.seed);
 
-      // 선택된 좌석 강조
       const sel = state.selectedAgent === s.agent.id;
-      s.group.scale.lerp(new THREE.Vector3(sel ? 1.05 : 1, sel ? 1.05 : 1, sel ? 1.05 : 1), 0.08);
+      selScale.setScalar(sel ? 1.045 : 1);
+      s.group.scale.lerp(selScale, 0.08);
     });
 
     dust.rotation.y = t * 0.008;
-    dust.position.y = Math.sin(t * 0.3) * 0.05;
 
     controls.update();
     renderer.render(scene, camera);
@@ -1175,16 +1194,43 @@ function initScene() {
   sceneRef = { scene, camera, controls, renderer, setCam, setLabelStatus, stations, PRESETS };
   window.__scene = sceneRef;
 
-  // 시작 카메라 인트로
-  camera.position.set(0, 11.5, 27);
-  controls.target.set(0, 2.2, -2.4);
-  setTimeout(() => setCam('overview', 2.2), 380);
+  // 인트로
+  camera.position.set(0, 7.4, 19);
+  controls.target.set(0, 1.6, -1.4);
+  setTimeout(() => setCam('overview', 2.0), 350);
 
   animate();
   return sceneRef;
 }
 
 /* ---------- 텍스처 헬퍼 ---------- */
+function makeEnvTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, '#05080f');
+  g.addColorStop(0.34, '#0a1424');
+  g.addColorStop(0.5, '#1b3350');
+  g.addColorStop(0.56, '#2c2a35');
+  g.addColorStop(0.75, '#080c14');
+  g.addColorStop(1.0, '#02040a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+  // 창밖 도시 불빛 얼룩
+  for (let i = 0; i < 90; i++) {
+    const x = Math.random() * 1024;
+    const y = 236 + Math.random() * 30;
+    ctx.fillStyle = `rgba(255,${180 + Math.random() * 50},${120 + Math.random() * 70},${0.05 + Math.random() * 0.12})`;
+    ctx.fillRect(x, y, 2 + Math.random() * 5, 2 + Math.random() * 3);
+  }
+  // 천장 조명 띠
+  ctx.fillStyle = 'rgba(255,225,190,0.10)';
+  ctx.fillRect(0, 40, 1024, 10);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makeGlowSprite(color, size, opacity) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
