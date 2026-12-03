@@ -1101,7 +1101,7 @@ function initScene() {
 
   /* ---------- 카메라 프리셋 ---------- */
   const PRESETS = {
-    overview: { p: [0, 2.82, 10.9], t: [0, 2.02, -2.2], m: { p: [6.2, 4.0, 11.8], t: [-0.5, 1.8, -1.8] } },
+    overview: { p: [0, 3.45, 12.6], t: [0, 1.9, -2.0], m: { p: [6.4, 4.4, 13.2], t: [-0.5, 1.75, -1.6] } },
     city: { p: [0, 1.98, 2.4], t: [0, 2.46, -18], m: { p: [2.2, 2.02, 3.0], t: [0.6, 2.52, -16] } },
   };
   AGENTS.forEach(a => {
@@ -1228,8 +1228,8 @@ function initScene() {
   window.__scene = sceneRef;
 
   // 인트로
-  camera.position.set(0, 5.6, 16.8);
-  controls.target.set(0, 1.5, -1.8);
+  camera.position.set(0, 6.2, 18.0);
+  controls.target.set(0, 1.7, -1.8);
   setTimeout(() => setCam('overview', 2.0), 350);
 
   animate();
