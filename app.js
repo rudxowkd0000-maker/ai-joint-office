@@ -617,10 +617,10 @@ function initScene() {
   scene.environment = envTex;
 
   /* ---------- 조명 ---------- */
-  scene.add(new THREE.AmbientLight(0x2a3a55, 1.1));
-  scene.add(new THREE.HemisphereLight(0x7d9ccb, 0x121823, 1.5));
+  scene.add(new THREE.AmbientLight(0x33455f, 2.1));
+  scene.add(new THREE.HemisphereLight(0x8fb0dd, 0x161d2a, 2.1));
 
-  const moonLight = new THREE.DirectionalLight(0xb4d0ff, 1.5);
+  const moonLight = new THREE.DirectionalLight(0xb4d0ff, 2.0);
   moonLight.position.set(-18, 26, -38);
   scene.add(moonLight);
 
@@ -630,12 +630,12 @@ function initScene() {
 
   // 천장(보이지 않는) 조명 3개
   [-4.6, 0.4, 5.4].forEach((z, i) => {
-    const l = new THREE.PointLight(0xffd9b0, 34, 17, 2);
+    const l = new THREE.PointLight(0xffd9b0, 52, 20, 2);
     l.position.set(0, 3.25, z);
     scene.add(l);
   });
   // 회의 테이블 펜던트
-  const pend = new THREE.PointLight(0xffcf9a, 26, 11, 2);
+  const pend = new THREE.PointLight(0xffcf9a, 34, 12, 2);
   pend.position.set(0, 2.5, -4.3);
   scene.add(pend);
 
@@ -726,7 +726,7 @@ function initScene() {
           col += vec3(0.014, 0.024, 0.045) * (0.35 + 0.65 * f.y);
         }
         float d = length(vW - cameraPosition);
-        float fog = smoothstep(160.0, 950.0, d);
+        float fog = smoothstep(110.0, 720.0, d);
         col = mix(col, uFog, fog);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
@@ -736,19 +736,19 @@ function initScene() {
 
   const bGeo = new THREE.BoxGeometry(1, 1, 1);
   const items = [];
-  const STEP = 30;
+  const STEP = 34;
   const BASE_Y = -205;
   for (let gx = -18; gx <= 18; gx++) {
     for (let gz = -20; gz <= 9; gz++) {
       const x = gx * STEP + (Math.random() - 0.5) * 12;
       const z = gz * STEP + (Math.random() - 0.5) * 12;
       const r = Math.hypot(x, z);
-      if (r < 78) continue;
-      if (Math.random() < 0.14) continue;
+      if (r < 80) continue;
+      if (Math.random() < 0.30) continue;
       let h;
-      if (r < 200) h = 100 + Math.random() * 65;
-      else if (r < 380) h = 120 + Math.random() * 105;
-      else h = 130 + Math.random() * 175;
+      if (r < 220) h = 95 + Math.random() * 55;
+      else if (r < 420) h = 105 + Math.random() * 85;
+      else h = 110 + Math.random() * 115;
       const w = 11 + Math.random() * 15;
       const d = 11 + Math.random() * 15;
       items.push({ x, z, w, d, h, seed: Math.random() * 100 });
@@ -933,23 +933,30 @@ function initScene() {
   });
   office.add(conf);
 
-  // 리셉션 바 (뒤쪽)
+  // 티 스테이션 (왼쪽 벽면)
   const bar = new THREE.Group();
-  bar.position.set(0, 0, RD / 2 - 1.5);
-  const counter = box(4.6, 0.98, 0.72, new THREE.MeshStandardMaterial({ color: 0x1e2836, roughness: 0.35, metalness: 0.5, envMapIntensity: 0.9 }));
-  counter.position.y = 0.49; bar.add(counter);
-  const counterTop = box(4.85, 0.055, 0.86, new THREE.MeshStandardMaterial({ color: 0x39485e, roughness: 0.15, metalness: 0.8, envMapIntensity: 1.2 }));
-  counterTop.position.y = 1.0; bar.add(counterTop);
-  const barGlow = box(4.4, 0.025, 0.025, new THREE.MeshBasicMaterial({ color: 0xffb877, toneMapped: false }));
-  barGlow.position.set(0, 0.94, -0.37); bar.add(barGlow);
-  const shelf = box(4.2, 1.4, 0.1, new THREE.MeshStandardMaterial({ color: 0x101825, roughness: 0.8, metalness: 0.2 }));
-  shelf.position.set(0, 1.75, -0.95); bar.add(shelf);
-  for (let i = 0; i < 7; i++) {
-    const b = box(0.11, 0.22 + Math.random() * 0.16, 0.11,
+  bar.position.set(-RW / 2 + 0.62, 0, 2.6);
+  bar.rotation.y = Math.PI / 2;
+  const counter = box(3.6, 0.94, 0.62, new THREE.MeshStandardMaterial({ color: 0x1e2836, roughness: 0.35, metalness: 0.5, envMapIntensity: 0.9 }));
+  counter.position.y = 0.47; bar.add(counter);
+  const counterTop = box(3.8, 0.05, 0.74, new THREE.MeshStandardMaterial({ color: 0x3d4d64, roughness: 0.15, metalness: 0.8, envMapIntensity: 1.2 }));
+  counterTop.position.y = 0.96; bar.add(counterTop);
+  const barGlow = box(3.4, 0.02, 0.02, new THREE.MeshBasicMaterial({ color: 0xffb877, toneMapped: false }));
+  barGlow.position.set(0, 0.9, -0.32); bar.add(barGlow);
+  // 선반 (벽 쪽)
+  const shelf = box(3.2, 0.06, 0.3, M.darkMetal);
+  shelf.position.set(0, 1.85, -0.18); bar.add(shelf);
+  for (let i = 0; i < 5; i++) {
+    const b = box(0.11, 0.2 + Math.random() * 0.14, 0.11,
       new THREE.MeshStandardMaterial({ color: 0x3a4c63, roughness: 0.25, metalness: 0.7, emissive: 0x0d1621 }));
-    b.position.set(-1.65 + i * 0.55, 1.32 + Math.random() * 0.45, -0.88);
+    b.position.set(-1.2 + i * 0.6, 1.98, -0.18);
     bar.add(b);
   }
+  // 커피 머신 실루엣
+  const machine = box(0.38, 0.46, 0.34, new THREE.MeshStandardMaterial({ color: 0x2a3648, roughness: 0.25, metalness: 0.85, emissive: 0x101820 }));
+  machine.position.set(0.9, 1.2, 0); bar.add(machine);
+  const cupGlow = box(0.16, 0.015, 0.1, new THREE.MeshBasicMaterial({ color: 0xffd9a8, toneMapped: false }));
+  cupGlow.position.set(0.9, 1.06, 0.16); bar.add(cupGlow);
   office.add(bar);
 
   /* ---------- AI 워크스테이션 ---------- */
@@ -1004,7 +1011,7 @@ function initScene() {
     const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 12, 1, true),
       new THREE.MeshStandardMaterial({ color: 0x3a4658, roughness: 0.35, metalness: 0.85, emissive: 0xffb066, emissiveIntensity: 0.9, side: THREE.DoubleSide }));
     lampHead.position.set(0.9, 1.27, -0.08); g.add(lampHead);
-    const lampLight = new THREE.PointLight(0xffbe83, 4.2, 3.6, 2);
+    const lampLight = new THREE.PointLight(0xffbe83, 5.5, 4.2, 2);
     lampLight.position.set(0.9, 1.18, -0.08); g.add(lampLight);
 
     // 의자
@@ -1068,8 +1075,8 @@ function initScene() {
 
   /* ---------- 카메라 프리셋 ---------- */
   const PRESETS = {
-    overview: { p: [0, 4.3, 11.8], t: [0, 1.25, -1.4], m: { p: [7.2, 5.0, 12.2], t: [-0.6, 1.1, -1.2] } },
-    city: { p: [0, 1.95, 2.6], t: [0, 3.4, -70], m: { p: [2.6, 2.0, 3.6], t: [0.6, 4.2, -65] } },
+    overview: { p: [0, 3.42, 11.4], t: [0, 1.45, -1.8], m: { p: [6.6, 4.5, 11.9], t: [-0.5, 1.3, -1.5] } },
+    city: { p: [0, 1.98, 2.4], t: [0, 3.6, -70], m: { p: [2.4, 2.0, 3.2], t: [0.5, 4.2, -65] } },
   };
   AGENTS.forEach(a => {
     PRESETS[a.id] = {
@@ -1086,7 +1093,7 @@ function initScene() {
     tween = {
       fromP: camera.position.clone(), fromT: controls.target.clone(),
       toP: new THREE.Vector3(...v.p), toT: new THREE.Vector3(...v.t),
-      t: 0, dur,
+      start: performance.now(), dur,
     };
     setActiveCamBtn(key);
   }
@@ -1126,11 +1133,11 @@ function initScene() {
     const t = clock.elapsedTime;
 
     if (tween) {
-      tween.t = Math.min(1, tween.t + dt / tween.dur);
-      const e = easeInOut(tween.t);
+      const p = Math.min(1, (performance.now() - tween.start) / (tween.dur * 1000));
+      const e = easeInOut(p);
       camera.position.lerpVectors(tween.fromP, tween.toP, e);
       controls.target.lerpVectors(tween.fromT, tween.toT, e);
-      if (tween.t >= 1) tween = null;
+      if (p >= 1) tween = null;
     }
 
     cityMat.uniforms.uTime.value = t;
@@ -1195,8 +1202,8 @@ function initScene() {
   window.__scene = sceneRef;
 
   // 인트로
-  camera.position.set(0, 7.4, 19);
-  controls.target.set(0, 1.6, -1.4);
+  camera.position.set(0, 5.6, 16.8);
+  controls.target.set(0, 1.5, -1.8);
   setTimeout(() => setCam('overview', 2.0), 350);
 
   animate();
