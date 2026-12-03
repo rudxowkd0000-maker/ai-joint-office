@@ -591,6 +591,8 @@ function initScene() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x070a14, 0.0016);
@@ -622,6 +624,16 @@ function initScene() {
 
   const moonLight = new THREE.DirectionalLight(0xb4d0ff, 2.0);
   moonLight.position.set(-18, 26, -38);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.set(2048, 2048);
+  moonLight.shadow.camera.left = -18;
+  moonLight.shadow.camera.right = 18;
+  moonLight.shadow.camera.top = 16;
+  moonLight.shadow.camera.bottom = -12;
+  moonLight.shadow.camera.near = 1;
+  moonLight.shadow.camera.far = 90;
+  moonLight.shadow.bias = -0.0006;
+  moonLight.shadow.normalBias = 0.02;
   scene.add(moonLight);
 
   const warmFill = new THREE.DirectionalLight(0xffb277, 0.5);
@@ -818,7 +830,7 @@ function initScene() {
   edge.position.set(0, -0.02, 0);
   office.add(edge);
   const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(RW + 6, RD + 6),
-    new THREE.MeshBasicMaterial({ color: 0x1d4b7a, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    new THREE.MeshBasicMaterial({ color: 0x1d4b7a, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   underGlow.rotation.x = -Math.PI / 2;
   underGlow.position.set(0, -0.62, 0);
   office.add(underGlow);
@@ -970,6 +982,14 @@ function initScene() {
   deskRug.rotation.x = -Math.PI / 2;
   deskRug.position.set(0, 0.014, 1.5);
   office.add(deskRug);
+
+  office.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (!m || m.transparent) { o.castShadow = false; o.receiveShadow = false; return; }
+    o.castShadow = true;
+    o.receiveShadow = true;
+  });
 
   /* ---------- AI 워크스테이션 ---------- */
   const stations = [];
