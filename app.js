@@ -6,8 +6,22 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 window.__office = { ready: false, webgl: false, supabaseSdk: false, mode: 'local' };
-window.addEventListener('error', (e) => { window.__office.lastError = String(e.message || e); });
-window.addEventListener('unhandledrejection', (e) => { window.__office.lastError = String(e.reason || e); });
+function showError(msg) {
+  window.__office.lastError = String(msg);
+  let el = document.getElementById('errBanner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'errBanner';
+    el.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99;max-width:92vw;' +
+      'background:rgba(120,20,20,.92);color:#ffd7d7;border:1px solid rgba(248,113,113,.5);border-radius:10px;' +
+      'padding:8px 14px;font:12px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+    el.onclick = () => el.remove();
+    document.body.appendChild(el);
+  }
+  el.textContent = '오류: ' + String(msg).slice(0, 200);
+}
+window.addEventListener('error', (e) => { showError(e.message || e); });
+window.addEventListener('unhandledrejection', (e) => { showError(e.reason || e); });
 
 /* ------------------------------------------------------------
    1. 상수 / 상태
@@ -620,9 +634,9 @@ function initScene() {
       varying vec3 vDir;
       void main(){
         float h = vDir.y;
-        vec3 top = vec3(0.010, 0.016, 0.042);
-        vec3 mid = vec3(0.045, 0.070, 0.150);
-        vec3 hor = vec3(0.230, 0.150, 0.190);
+        vec3 top = vec3(0.014, 0.022, 0.055);
+        vec3 mid = vec3(0.060, 0.090, 0.185);
+        vec3 hor = vec3(0.300, 0.185, 0.215);
         vec3 col = mix(hor, mid, smoothstep(-0.02, 0.22, h));
         col = mix(col, top, smoothstep(0.16, 0.72, h));
         col = mix(vec3(0.020, 0.028, 0.050), col, smoothstep(-0.30, 0.02, h));
@@ -713,7 +727,7 @@ function initScene() {
       const r = Math.hypot(x, z);
       if (r < 52) continue;                       // 사무실 주변 비움
       if (Math.random() < 0.10) continue;          // 빈 필지
-      const h = 45 + Math.pow(Math.random(), 1.7) * 210 * (0.7 + Math.min(r / 400, 0.9));
+      const h = 42 + Math.pow(Math.random(), 2.0) * 110 + (r > 240 ? Math.random() * 55 : 0);
       const w = 9 + Math.random() * 13;
       const d = 9 + Math.random() * 13;
       items.push({ x, z, w, d, h, seed: Math.random() * 100 });
@@ -1028,20 +1042,24 @@ function initScene() {
 
   /* ---------- 카메라 프리셋 ---------- */
   const PRESETS = {
-    overview: { p: [0, 6.8, 16.2], t: [0, 1.55, -2.4] },
-    city: { p: [0, 2.1, 3.4], t: [0, 4.6, -75] },
+    overview: { p: [0, 6.8, 16.2], t: [0, 1.55, -2.4], m: { p: [13.2, 8.4, 15.8], t: [-1.6, 1.3, -1.2] } },
+    city: { p: [0, 2.1, 3.4], t: [0, 4.6, -75], m: { p: [3.2, 2.35, 5.4], t: [0.4, 5.2, -70] } },
   };
   AGENTS.forEach(a => {
-    PRESETS[a.id] = { p: [a.x * 0.9, 2.45, 6.4], t: [a.x, 1.55, 0.6] };
+    PRESETS[a.id] = {
+      p: [a.x * 0.9, 2.45, 6.4], t: [a.x, 1.55, 0.6],
+      m: { p: [a.x * 0.95, 2.8, 9.0], t: [a.x, 1.62, 0.6] },
+    };
   });
 
   let tween = null;
   function setCam(key, dur = 1.15) {
     const pr = PRESETS[key];
     if (!pr) return;
+    const v = (camera.aspect < 1.0 && pr.m) ? pr.m : pr;
     tween = {
       fromP: camera.position.clone(), fromT: controls.target.clone(),
-      toP: new THREE.Vector3(...pr.p), toT: new THREE.Vector3(...pr.t),
+      toP: new THREE.Vector3(...v.p), toT: new THREE.Vector3(...v.t),
       t: 0, dur,
     };
     setActiveCamBtn(key);
