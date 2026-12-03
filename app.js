@@ -800,7 +800,7 @@ function initScene() {
   floorTex.repeat.set(5.5, 3.8);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD),
     new THREE.MeshStandardMaterial({
-      color: 0x1a2331, roughness: 0.46, metalness: 0.38, envMapIntensity: 0.42,
+      color: 0x151d29, roughness: 0.56, metalness: 0.28, envMapIntensity: 0.26,
       map: floorTex, emissiveMap: floorTex, emissive: 0x3d6091, emissiveIntensity: 0.5,
     }));
   floor.rotation.x = -Math.PI / 2;
