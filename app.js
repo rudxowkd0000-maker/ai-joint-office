@@ -800,7 +800,7 @@ function initScene() {
   floorTex.repeat.set(5.5, 3.8);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD),
     new THREE.MeshStandardMaterial({
-      color: 0x1a2331, roughness: 0.34, metalness: 0.55, envMapIntensity: 0.95,
+      color: 0x1a2331, roughness: 0.46, metalness: 0.38, envMapIntensity: 0.42,
       map: floorTex, emissiveMap: floorTex, emissive: 0x3d6091, emissiveIntensity: 0.5,
     }));
   floor.rotation.x = -Math.PI / 2;
@@ -1225,8 +1225,8 @@ function makeEnvTexture() {
   const g = ctx.createLinearGradient(0, 0, 0, 512);
   g.addColorStop(0.0, '#05080f');
   g.addColorStop(0.34, '#0a1424');
-  g.addColorStop(0.5, '#1b3350');
-  g.addColorStop(0.56, '#2c2a35');
+  g.addColorStop(0.5, '#122031');
+  g.addColorStop(0.56, '#1d2029');
   g.addColorStop(0.75, '#080c14');
   g.addColorStop(1.0, '#02040a');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
