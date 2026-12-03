@@ -824,16 +824,15 @@ function initScene() {
   floor.position.set(0, 0.004, 0);
   office.add(floor);
 
-  // 슬라브 가장자리 발광
-  const edge = box(RW + 1.62, 0.03, RD + 1.62,
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.3 }));
-  edge.position.set(0, -0.02, 0);
-  office.add(edge);
-  const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(RW + 2.2, RD + 2.2),
-    new THREE.MeshBasicMaterial({ color: 0x1d4b7a, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  underGlow.rotation.x = -Math.PI / 2;
-  underGlow.position.set(0, -0.62, 0);
-  office.add(underGlow);
+  // 슬라브 가장자리 발광 (테두리 4줄)
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.45 });
+  const EW = RW + 1.62, ED = RD + 1.62;
+  [[EW, 0.06, 0, ED / 2], [EW, 0.06, 0, -ED / 2]].forEach(([w, d, x, z]) => {
+    const e = box(w, 0.03, d, edgeMat); e.position.set(x, -0.02, z); office.add(e);
+  });
+  [[0.06, ED, EW / 2, 0], [0.06, ED, -EW / 2, 0]].forEach(([w, d, x, z]) => {
+    const e = box(w, 0.03, d, edgeMat); e.position.set(x, -0.02, z); office.add(e);
+  });
 
   // 유리 커튼월 (앞면 z = -RD/2)
   const glassWall = new THREE.Group();
