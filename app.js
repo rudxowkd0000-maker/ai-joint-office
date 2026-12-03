@@ -641,7 +641,7 @@ function initScene() {
   scene.add(warmFill);
 
   // 천장 다운라이트 (스포트) — 바닥에 은은한 빛 웅덩이
-  [-5.4, -1.2, 3.0, 6.4].forEach((z) => {
+  [-5.4, -1.2, 3.0].forEach((z) => {
     const sp = new THREE.SpotLight(0xffd9b0, 78, 13, 0.62, 0.7, 2);
     sp.position.set(0, 3.45, z);
     sp.target.position.set(0, 0, z);
@@ -817,7 +817,7 @@ function initScene() {
   floorTex.repeat.set(5.5, 3.8);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD),
     new THREE.MeshStandardMaterial({
-      color: 0x151d29, roughness: 0.56, metalness: 0.28, envMapIntensity: 0.26,
+      color: 0x10161f, roughness: 0.62, metalness: 0.24, envMapIntensity: 0.2,
       map: floorTex, emissiveMap: floorTex, emissive: 0x3d6091, emissiveIntensity: 0.3,
     }));
   floor.rotation.x = -Math.PI / 2;
@@ -1101,7 +1101,7 @@ function initScene() {
 
   /* ---------- 카메라 프리셋 ---------- */
   const PRESETS = {
-    overview: { p: [0, 2.95, 10.9], t: [0, 1.78, -2.2], m: { p: [6.2, 4.0, 11.8], t: [-0.5, 1.6, -1.8] } },
+    overview: { p: [0, 2.82, 10.9], t: [0, 2.02, -2.2], m: { p: [6.2, 4.0, 11.8], t: [-0.5, 1.8, -1.8] } },
     city: { p: [0, 1.98, 2.4], t: [0, 2.46, -18], m: { p: [2.2, 2.02, 3.0], t: [0.6, 2.52, -16] } },
   };
   AGENTS.forEach(a => {
