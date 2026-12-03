@@ -796,7 +796,7 @@ function initScene() {
     slab: new THREE.MeshStandardMaterial({ color: 0x0b0f18, roughness: 0.75, metalness: 0.25 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x46536a, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.1 }),
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x1d2634, roughness: 0.45, metalness: 0.75, envMapIntensity: 0.9 }),
-    wall: new THREE.MeshStandardMaterial({ color: 0x0d1520, roughness: 0.9, metalness: 0.12, envMapIntensity: 0.25 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0x111a27, roughness: 0.88, metalness: 0.12, envMapIntensity: 0.25, emissive: 0x070d16 }),
     glass: new THREE.MeshStandardMaterial({
       color: 0xbcdcff, transparent: true, opacity: 0.07, roughness: 0.05,
       metalness: 0.1, side: THREE.DoubleSide, depthWrite: false,
@@ -826,11 +826,11 @@ function initScene() {
 
   // 슬라브 가장자리 발광
   const edge = box(RW + 1.62, 0.03, RD + 1.62,
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.5 }));
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false, transparent: true, opacity: 0.3 }));
   edge.position.set(0, -0.02, 0);
   office.add(edge);
-  const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(RW + 6, RD + 6),
-    new THREE.MeshBasicMaterial({ color: 0x1d4b7a, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(RW + 2.2, RD + 2.2),
+    new THREE.MeshBasicMaterial({ color: 0x1d4b7a, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   underGlow.rotation.x = -Math.PI / 2;
   underGlow.position.set(0, -0.62, 0);
   office.add(underGlow);
@@ -931,7 +931,7 @@ function initScene() {
   // 회의 테이블
   const conf = new THREE.Group();
   conf.position.set(0, 0, -4.3);
-  const tTop = box(4.8, 0.08, 1.7, new THREE.MeshStandardMaterial({ color: 0x1b2432, roughness: 0.42, metalness: 0.4, envMapIntensity: 0.45 }));
+  const tTop = box(4.8, 0.08, 1.7, new THREE.MeshStandardMaterial({ color: 0x1b2432, roughness: 0.55, metalness: 0.32, envMapIntensity: 0.22 }));
   tTop.position.y = 0.73; conf.add(tTop);
   [-1.7, 1.7].forEach(x => {
     const leg = box(0.14, 0.68, 1.2, M.darkMetal);
@@ -1244,9 +1244,9 @@ function makeEnvTexture() {
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 512);
   g.addColorStop(0.0, '#05080f');
-  g.addColorStop(0.34, '#0a1424');
-  g.addColorStop(0.5, '#122031');
-  g.addColorStop(0.56, '#1d2029');
+  g.addColorStop(0.34, '#070f1b');
+  g.addColorStop(0.5, '#0c1622');
+  g.addColorStop(0.56, '#141720');
   g.addColorStop(0.75, '#080c14');
   g.addColorStop(1.0, '#02040a');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
