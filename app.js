@@ -1542,6 +1542,7 @@ function wireUI() {
     closeDbModal();
   };
 
+  if (isMobile()) $$('.m-tab').forEach(b => b.classList.remove('is-active'));
   window.addEventListener('resize', () => {
     if (!isMobile()) $$('.panel').forEach(p => p.classList.remove('is-open'));
   });
